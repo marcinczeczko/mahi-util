@@ -1,7 +1,29 @@
 #pragma once
 
 #include <Mahi/Util/Timing/Clock.hpp>
-#include <experimental/coroutine>
+
+// 1. Check if we are using C++20 or later
+// 2. Check if the modern <coroutine> header is available
+#if __cplusplus >= 202002L && __has_include(<coroutine>)
+    #include <coroutine>
+    
+    // Only apply the namespace alias if the compiler is modern 
+    // but the code is still looking for the experimental path.
+    namespace std {
+        namespace experimental {
+            template <typename T = void>
+            using coroutine_handle = std::coroutine_handle<T>;
+            using suspend_always = std::suspend_always;
+            using suspend_never = std::suspend_never;
+        }
+    }
+#elif __has_include(<experimental/coroutine>)
+    // Fallback for older systems (Linux, older macOS) that still have the TS folder
+    #include <experimental/coroutine>
+#else
+    #error "No coroutine header found. Ensure you are using a C++20 compiler."
+#endif
+
 #include <functional>
 #include <memory>
 #include <vector>
